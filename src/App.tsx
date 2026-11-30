@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Toaster } from 'sonner';
 import ControlBody from './components/ControlBody';
 import { LiveRegion } from './components/Feedback';
@@ -14,7 +15,7 @@ function DesktopStage({ scale }: { scale: number }) {
   const lift = Math.min(64, Math.max(56, (window.innerHeight / scale - STAGE_HEIGHT) / 2));
   return (
     <div className="flex min-h-full w-full items-center justify-center overflow-hidden">
-      <div className="relative shrink-0" style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, zoom: scale, top: -lift }}>
+      <div className="relative shrink-0" style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, zoom: scale, top: -lift, '--s': scale } as CSSProperties}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <ControlBody />
         </div>
@@ -31,7 +32,7 @@ function DesktopStage({ scale }: { scale: number }) {
 function CompactStage({ scale }: { scale: number }) {
   return (
     <div className="flex w-full justify-center py-[16px]">
-      <div className="flex flex-col items-center gap-[28px]" style={{ width: COMPACT_WIDTH, zoom: scale }}>
+      <div className="flex flex-col items-center gap-[28px]" style={{ width: COMPACT_WIDTH, zoom: scale, '--s': scale } as CSSProperties}>
         <header className="w-full px-[8px]">
           <InfoTop compact />
         </header>
