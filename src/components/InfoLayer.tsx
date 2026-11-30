@@ -53,7 +53,7 @@ function SoundToggle() {
         if (!on) playClick();
       }}
       onMouseEnter={() => playHover()}
-      className={`-m-[4px] flex size-[24px] items-center justify-center rounded-[6px] transition-colors duration-150 hover:opacity-80 ${
+      className={`-m-[4px] flex size-[calc(24px/var(--s,1))] items-center justify-center rounded-[6px] transition-colors duration-150 hover:opacity-80 ${
         on ? 'text-[#53BF5A]' : 'text-[#8a8a8a]'
       }`}
     >
