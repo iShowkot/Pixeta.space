@@ -90,7 +90,7 @@ export function ColorStack({ palette, colorCount, onChange }: ColorStackProps) {
                     playClick();
                     onChange(i, null);
                   }}
-                  className="pointer-events-none absolute left-1/2 top-[2px] z-20 flex size-[16px] -translate-x-1/2 items-center justify-center rounded-full opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100"
+                  className="pointer-events-none absolute left-1/2 top-[2px] z-20 flex size-[max(16px,calc(24px/var(--s,1)))] -translate-x-1/2 -translate-y-[calc(max(0px,24px/var(--s,1)-16px)/2)] items-center justify-center rounded-full opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100"
                 >
                   <span className="relative flex size-[16px] items-center justify-center rounded-full border border-black bg-white">
                     <Icon name="clear" size={18} className="text-[#D40004]" />
