@@ -1,5 +1,153 @@
-@import 'tailwindcss' source(none);
-@source '../../**/*.{js,ts,jsx,tsx}';
-@import 'tw-animate-css';
-@import './default_theme.css';
-@import './globals.css';
+@import 'tailwindcss';
+@import '@fontsource/orbit/latin-400.css';
+
+:root {
+  --figma-accent: #53bf5a;
+  --figma-glow: #4dff4c;
+  --figma-actions-bg: #4d4d56;
+  --figma-actions-hover: #55555d;
+  --figma-text-icons-dark: #192123;
+  --figma-text-icons-light: #cdd0d5;
+  --figma-surface: #222328;
+  --figma-info: #8a8a8a;
+  --figma-magic: #ff00ee;
+  --figma-magic-text: #ffa6f6;
+  --figma-magic-text-hover: #ffc2f9;
+  --figma-value: #6edc74;
+  color-scheme: dark;
+}
+
+@theme {
+  --font-orbit: 'Orbit', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #000;
+  color: var(--figma-text-icons-light);
+  font-family: var(--font-orbit);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Compact (phone) layout scrolls instead of being rotated. */
+body.compact {
+  overflow-y: auto;
+}
+
+/* One consistent, high-contrast focus ring for keyboard users (WCAG 2.4.7 / 2.4.13). */
+:focus-visible {
+  outline: 2px solid var(--figma-glow);
+  outline-offset: 2px;
+}
+.focus-inset:focus-visible {
+  outline-offset: -2px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--figma-accent);
+  color: var(--figma-text-icons-dark);
+  font-size: 13px;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+.noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='3.2' numOctaves='8' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.checkerboard {
+  background:
+    linear-gradient(45deg, #cccccc 25%, #ffffff 25%, #ffffff 75%, #cccccc 75%, #cccccc),
+    linear-gradient(45deg, #cccccc 25%, #ffffff 25%, #ffffff 75%, #cccccc 75%, #cccccc);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn { animation: fadeIn 0.6s ease-out both; }
+
+@keyframes swatchAppear {
+  0% { opacity: 0; transform: scale(0.8) translateY(-10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes rotate-border {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Warp transition for the About / How-to dialogs */
+@keyframes warpBackdropIn {
+  0% { opacity: 0; backdrop-filter: blur(0); transform: scale(1.5); }
+  50% { backdrop-filter: blur(20px); }
+  100% { opacity: 1; backdrop-filter: blur(7px); transform: scale(1); }
+}
+@keyframes warpBackdropOut {
+  0% { opacity: 1; backdrop-filter: blur(7px); transform: scale(1); }
+  100% { opacity: 0; backdrop-filter: blur(0); transform: scale(1.5); }
+}
+@keyframes warpContentIn {
+  0% { opacity: 0; transform: scale(0.3) rotate(-15deg) translateY(100px); filter: brightness(3) blur(10px); }
+  60% { filter: brightness(2) blur(5px); }
+  80% { transform: scale(1.05) rotate(2deg) translateY(-10px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes warpContentOut {
+  0% { opacity: 1; transform: none; filter: none; }
+  20% { transform: scale(1.05) rotate(-2deg) translateY(-10px); }
+  100% { opacity: 0; transform: scale(0.3) rotate(15deg) translateY(100px); filter: brightness(3) blur(10px); }
+}
+.warp-backdrop-enter { animation: warpBackdropIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.warp-backdrop-exit { animation: warpBackdropOut 0.45s cubic-bezier(0.7, 0, 0.84, 0) both; }
+.warp-content-enter { animation: warpContentIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.warp-content-exit { animation: warpContentOut 0.45s cubic-bezier(0.7, 0, 0.84, 0) both; }
+
+/* Honour reduced motion everywhere (WCAG 2.3.3 / 2.2.2). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
