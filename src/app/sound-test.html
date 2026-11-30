@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sound Test - Are These URLs Actually Working?</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 50px auto; 
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        .test-section { 
+            margin: 20px 0; 
+            padding: 20px; 
+            border: 1px solid #333; 
+            border-radius: 8px;
+            background: #2a2a2a;
+        }
+        button { 
+            padding: 10px 20px; 
+            margin: 5px; 
+            font-size: 16px; 
+            cursor: pointer;
+            background: #53bf5a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover { background: #45a049; }
+        .status { 
+            margin: 10px 0; 
+            padding: 10px; 
+            background: #333; 
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .error { background: #d32f2f; }
+        .success { background: #388e3c; }
+        audio { 
+            width: 100%; 
+            margin: 10px 0; 
+        }
+    </style>
+</head>
+<body>
+    <h1>🎵 Sound URL Test - Are These Files Actually Playable?</h1>
+    
+    <div class="test-section">
+        <h2>🔍 URL Direct Tests</h2>
+        <p>Testing the exact URLs we're using in the app:</p>
+        
+        <h3>Hover Sound</h3>
+        <audio controls>
+            <source src="https://assets.mixkit.co/active_storage/sfx/890/890-preview.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+        <button onclick="testSound('hover')">Test Hover Sound</button>
+        <div id="hover-status" class="status">Ready to test...</div>
+        
+        <h3>Click Sound</h3>
+        <audio controls>
+            <source src="https://assets.mixkit.co/active_storage/sfx/901/901-preview.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+        <button onclick="testSound('click')">Test Click Sound</button>
+        <div id="click-status" class="status">Ready to test...</div>
+        
+        <h3>Background Music</h3>
+        <audio controls>
+            <source src="https://assets.mixkit.co/active_storage/sfx/2745/2745-preview.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+        <button onclick="testSound('music')">Test Background Music</button>
+        <div id="music-status" class="status">Ready to test...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>🧪 JavaScript Audio Tests</h2>
+        <button onclick="testAllSounds()">Test All Sounds via JavaScript</button>
+        <button onclick="testSystemAudio()">Test System Audio (Beep)</button>
+        <div id="js-status" class="status">Ready to test...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 Audio System Info</h2>
+        <button onclick="getAudioInfo()">Get Audio System Information</button>
+        <div id="info-status" class="status">Click button to get info...</div>
+    </div>
+
+    <script>
+        const sounds = {
+            hover: 'https://assets.mixkit.co/active_storage/sfx/890/890-preview.mp3',
+            click: 'https://assets.mixkit.co/active_storage/sfx/901/901-preview.mp3',
+            music: 'https://assets.mixkit.co/active_storage/sfx/2745/2745-preview.mp3'
+        };
+
+        let audioObjects = {};
+
+        function updateStatus(id, message, isError = false) {
+            const element = document.getElementById(id);
+            element.textContent = message;
+            element.className = isError ? 'status error' : 'status success';
+        }
+
+        function testSound(type) {
+            const url = sounds[type];
+            const statusId = type + '-status';
+            
+            updateStatus(statusId, `Loading ${type} sound from: ${url}`);
+            
+            // Create new audio object
+            const audio = new Audio();
+            audio.crossOrigin = 'anonymous';
+            
+            audio.addEventListener('loadstart', () => {
+                updateStatus(statusId, `${type}: Loading started...`);
+            });
+            
+            audio.addEventListener('canplay', () => {
+                updateStatus(statusId, `${type}: Can play! Attempting to play...`);
+                audio.volume = 0.8;
+                audio.play().then(() => {
+                    updateStatus(statusId, `${type}: SUCCESS! Sound played! 🎵`);
+                }).catch(error => {
+                    updateStatus(statusId, `${type}: Play failed: ${error.message}`, true);
+                });
+            });
+            
+            audio.addEventListener('error', (e) => {
+                updateStatus(statusId, `${type}: ERROR loading audio: ${audio.error ? audio.error.message : 'Unknown error'}`, true);
+                console.error(`Audio error for ${type}:`, e, audio.error);
+            });
+            
+            audio.addEventListener('loadedmetadata', () => {
+                updateStatus(statusId, `${type}: Metadata loaded. Duration: ${audio.duration}s`);
+            });
+            
+            audio.src = url;
+            audio.load();
+            audioObjects[type] = audio;
+        }
+
+        function testAllSounds() {
+            updateStatus('js-status', 'Testing all sounds via JavaScript...');
+            
+            const types = ['hover', 'click', 'music'];
+            let completed = 0;
+            let successes = 0;
+            
+            types.forEach(type => {
+                setTimeout(() => {
+                    testSound(type);
+                    completed++;
+                    if (audioObjects[type]) successes++;
+                    
+                    if (completed === types.length) {
+                        updateStatus('js-status', `Completed: ${successes}/${types.length} sounds loaded successfully`);
+                    }
+                }, 500 * types.indexOf(type));
+            });
+        }
+
+        function testSystemAudio() {
+            updateStatus('js-status', 'Testing system audio with generated beep...');
+            
+            try {
+                // Create a simple beep using Web Audio API
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.5);
+                
+                updateStatus('js-status', 'System beep played! If you heard it, your audio system works. 🔊');
+            } catch (error) {
+                updateStatus('js-status', `System audio test failed: ${error.message}`, true);
+            }
+        }
+
+        function getAudioInfo() {
+            const info = {
+                userAgent: navigator.userAgent,
+                audioContextSupport: !!(window.AudioContext || window.webkitAudioContext),
+                audioElementSupport: !!window.Audio,
+                mediaDevices: !!navigator.mediaDevices,
+                autoplayPolicy: 'Unknown (check console)',
+                currentVolume: 'System volume unknown'
+            };
+            
+            updateStatus('info-status', JSON.stringify(info, null, 2));
+            
+            // Test autoplay policy
+            const testAudio = new Audio();
+            testAudio.volume = 0.1;
+            testAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAESsAAIAmAAACAA==';
+            testAudio.play().then(() => {
+                console.log('Autoplay allowed');
+            }).catch(() => {
+                console.log('Autoplay blocked - user interaction required');
+            });
+        }
+
+        // Test on page load
+        window.onload = () => {
+            updateStatus('js-status', 'Page loaded. Click buttons to test audio functionality.');
+            console.log('🎵 Sound test page loaded. Check if the URLs work in the audio elements above.');
+        };
+    </script>
+</body>
+</html>
